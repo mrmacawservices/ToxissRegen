@@ -45,11 +45,11 @@ manage:
 confirm:
   size: 9
   title: "Are you sure?"
-  yes:
+  accept:
     material: SLIME_BALL
     name: "<green>ᴄᴏɴꜰɪʀᴍ</green>"
     slot: 3
-  no:
+  cancel:
     material: FIREWORK_STAR
     name: "<red>ᴄᴀɴᴄᴇʟ</red>"
     slot: 5

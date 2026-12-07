@@ -90,12 +90,12 @@ public final class RegionMenus {
 
     private void confirmDelete(Player player, Region region) {
         confirm.create(player)
-                .item("yes", Map.of(), click -> {
+                .item("accept", Map.of(), click -> {
                     plugin.regions().delete(region.name());
                     player.sendRichMessage(ToxissRegenPlugin.PREFIX + " <gray>→ The region has been deleted.</gray>");
                     click.menu().close();
                 })
-                .item("no", Map.of(), click -> manage(player, region))
+                .item("cancel", Map.of(), click -> manage(player, region))
                 .open();
     }
 
