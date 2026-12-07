@@ -83,7 +83,12 @@ public final class RegenTasks {
     /** Saves the region's schematic from the world as it is now, then (re)starts its timer; tells the sender. */
     public void capture(Region region, CommandSender sender) {
         stop(region.name());
+        long started = System.currentTimeMillis();
+        TaskHandle progress = plugin.schedulers().runAsyncTimer(handle -> sender.sendRichMessage(ToxissRegenPlugin.PREFIX
+                + " <gray>→ Still saving <gradient:#8c75a5:#f46c90>" + region.name() + "</gradient>... ("
+                + (System.currentTimeMillis() - started) / 1000 + "s)</gray>"), Duration.ofSeconds(15), Duration.ofSeconds(15));
         plugin.worldEdit().save(region).thenAccept(saved -> {
+            progress.cancel();
             if (!saved) {
                 sender.sendRichMessage(ToxissRegenPlugin.PREFIX + " <gray>→ Could not save the schematic. See the console.</gray>");
                 return;
