@@ -4,26 +4,21 @@ import org.bukkit.Location;
 
 /**
  * An arena: its schematic is pasted at {@code min} every {@code interval} milliseconds. Field names
- * match Blossom's JSON files, so imported regions load unchanged. Mutated only through
- * {@link RegionManager}.
+ * match Blossom's JSON files, so imported regions load unchanged (their {@code center} is ignored:
+ * it is now the middle of the box). Mutated only through {@link RegionManager}.
  */
 public final class Region {
-
-    /** Which point a selection sets. */
-    public enum Point { CENTER, MIN, MAX }
 
     private String name; // not final: Gson sets it when loading
     private String displayName;
     private Long interval;
-    private Location center;
     private Location min;
     private Location max;
 
-    Region(String name, String displayName, long interval, Location center, Location min, Location max) {
+    Region(String name, String displayName, long interval, Location min, Location max) {
         this.name = name;
         this.displayName = displayName;
         this.interval = interval;
-        this.center = center;
         this.min = min;
         this.max = max;
     }
@@ -48,10 +43,6 @@ public final class Region {
         this.interval = interval;
     }
 
-    public Location center() {
-        return center;
-    }
-
     public Location min() {
         return min;
     }
@@ -60,30 +51,24 @@ public final class Region {
         return max;
     }
 
-    public Location point(Point point) {
-        return switch (point) {
-            case CENTER -> center;
-            case MIN -> min;
-            case MAX -> max;
-        };
+    void bounds(Location min, Location max) {
+        this.min = min;
+        this.max = max;
     }
 
-    void point(Point point, Location location) {
-        switch (point) {
-            case CENTER -> center = location;
-            case MIN -> min = location;
-            case MAX -> max = location;
-        }
+    /** The middle of the box, or null when it is not set. */
+    public Location center() {
+        return valid() ? min.clone().add(max).multiply(0.5) : null;
     }
 
-    /** All three points are set and their worlds are loaded. */
+    /** Both corners are set and their worlds are loaded. */
     public boolean valid() {
-        return center != null && min != null && max != null && center.getWorld() != null && min.getWorld() != null && max.getWorld() != null;
+        return min != null && max != null && min.getWorld() != null && min.getWorld().equals(max.getWorld());
     }
 
     /** Inside the min/max box, in the same world. */
     public boolean contains(Location location) {
-        if (min == null || max == null || min.getWorld() == null || !min.getWorld().equals(location.getWorld())) {
+        if (!valid() || !min.getWorld().equals(location.getWorld())) {
             return false;
         }
         double x = location.getX();
@@ -96,6 +81,6 @@ public final class Region {
 
     /** A copy under a new name, for renames. */
     Region renamed(String newName) {
-        return new Region(newName, displayName, interval(), center, min, max);
+        return new Region(newName, displayName, interval(), min, max);
     }
 }

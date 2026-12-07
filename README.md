@@ -7,8 +7,8 @@ owner accepted that when choosing to port it).
 **Needs:** ToxissCore 1.8+, FastAsyncWorldEdit. PlaceholderAPI is optional.
 
 ## Use
-- `/regen create`: makes a region and opens its menu. Define min, center and max, save a schematic, start the task.
-- `/regen manage <region>`, `/regen regenerate <region>`, `/regen interval <region> <n> <ms|s|m|h>`, `/regen reload`.
+- Select the arena with `//wand`, then `/regen create <name>`: saves its schematic and starts the timer (10 minutes by default).
+- `/regen resave <region>` after rebuilding an arena; `/regen manage <region>` (rename, update the area from a new selection, start/stop, delete), `/regen regenerate <region>`, `/regen interval <region> <n> <ms|s|m|h>`, `/regen reload`.
 - Permission `toxissregen.admin` (was `blossom.admin`; renamed by ToxissCore).
 - Placeholder `%toxissregen_interval_<region>%`: time to the next regeneration.
 

@@ -13,10 +13,12 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import site.mrmacaw.toxiss.core.api.config.ConfigFile;
 import site.mrmacaw.toxiss.core.api.scheduler.TaskHandle;
 import site.mrmacaw.toxiss.regen.ToxissRegenPlugin;
+import site.mrmacaw.toxiss.regen.util.TimeFormatter;
 
 /**
  * One repeating task per region: paste the schematic, then (on each player's own thread) lift
@@ -76,6 +78,20 @@ public final class RegenTasks {
         Region region = plugin.regions().region(name);
         Long last = region == null ? null : lastRun.get(region.name());
         return last == null ? -1 : Math.max(0, region.interval() - (System.currentTimeMillis() - last));
+    }
+
+    /** Saves the region's schematic from the world as it is now, then (re)starts its timer; tells the sender. */
+    public void capture(Region region, CommandSender sender) {
+        stop(region.name());
+        plugin.worldEdit().save(region).thenAccept(saved -> {
+            if (!saved) {
+                sender.sendRichMessage(ToxissRegenPlugin.PREFIX + " <gray>→ Could not save the schematic. See the console.</gray>");
+                return;
+            }
+            start(region.name());
+            sender.sendRichMessage(ToxissRegenPlugin.PREFIX + " <gray>→ Saved <gradient:#8c75a5:#f46c90>" + region.name()
+                    + "</gradient>. It regenerates every <color:#f29db4>" + TimeFormatter.format(region.interval(), "h:m:s") + "</color>.</gray>");
+        });
     }
 
     /** Pastes now; once done, handles the players inside. */

@@ -18,7 +18,6 @@ import site.mrmacaw.toxiss.regen.command.RegenCommand;
 import site.mrmacaw.toxiss.regen.menu.RegionMenus;
 import site.mrmacaw.toxiss.regen.region.RegenTasks;
 import site.mrmacaw.toxiss.regen.region.RegionManager;
-import site.mrmacaw.toxiss.regen.region.SelectionListener;
 import site.mrmacaw.toxiss.regen.region.WorldEditBridge;
 import site.mrmacaw.toxiss.regen.util.TimeFormatter;
 
@@ -33,8 +32,6 @@ public class ToxissRegenPlugin extends ToxissPlugin {
     /** Every player-facing header uses this, in Blossom's formatting with the Toxiss feature name. */
     public static final String PREFIX = "<b><gradient:#8c75a5:#f46c90>Regen</gradient></b>";
     public static final String ADMIN = "toxissregen.admin";
-
-    private static ToxissRegenPlugin instance;
 
     private ConfigFile config;
     private RegionManager regions;
@@ -60,7 +57,6 @@ public class ToxissRegenPlugin extends ToxissPlugin {
 
     @Override
     protected void enable(ToxissCore core) throws IOException {
-        instance = this;
         importBlossom();
         config = core.configs().load(this, "config.yml");
         regions = new RegionManager(this);
@@ -68,7 +64,6 @@ public class ToxissRegenPlugin extends ToxissPlugin {
         tasks = new RegenTasks(this);
         menus = new RegionMenus(this, core.configs().load(this, "menus.yml"));
 
-        getServer().getPluginManager().registerEvents(new SelectionListener(this), this);
         core.commands().declare(this, "regen", List.of());
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
                 event.registrar().register(new RegenCommand(this).build(), "Arena regeneration"));
@@ -97,7 +92,6 @@ public class ToxissRegenPlugin extends ToxissPlugin {
         if (regions != null) {
             regions.shutdown();
         }
-        instance = null;
     }
 
     /** Reloads the config and menu files. */
@@ -134,10 +128,6 @@ public class ToxissRegenPlugin extends ToxissPlugin {
             }
         }
         getLogger().info("Imported Blossom's config, regions and schematics from " + blossom);
-    }
-
-    public static ToxissRegenPlugin instance() {
-        return instance;
     }
 
     public ConfigFile config() {

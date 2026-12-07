@@ -1,4 +1,4 @@
-# Regen's menus, in the Toxiss menu format. <region> is the region's name; <x> <y> <z> <world> a point.
+# Regen's menus, in the Toxiss menu format. <region> is the region's name.
 manage:
   size: 27
   title: "Managing > <region>"
@@ -12,20 +12,15 @@ manage:
     name: "<gradient:#8c75a5:#f46c90>ᴅɪꜱᴘʟᴀʏ ɴᴀᴍᴇ</gradient>"
     lore: [ "<gray>Click to edit the display name,</gray>", "<gray>the current display name is <display>.</gray>" ]
     slot: 11
-  define:
+  selection:
     material: ENDER_EYE
-    name: "<gradient:#8c75a5:#f46c90>ᴅᴇꜰɪɴᴇ</gradient>"
-    lore: [ "<gray>Click to define the region's positions,</gray>", "<gray>such as min, max, and center.</gray>" ]
+    name: "<gradient:#8c75a5:#f46c90>ᴜᴘᴅᴀᴛᴇ ᴀʀᴇᴀ</gradient>"
+    lore: [ "<gray>Click to set the region to your WorldEdit selection,</gray>", "<gray>then save its schematic.</gray>", " ", "<gray>Min: <gradient:#8c75a5:#f46c90><min></gradient></gray>", "<gray>Max: <gradient:#8c75a5:#f46c90><max></gradient></gray>", "<gray>World: <gradient:#8c75a5:#f46c90><world></gradient></gray>" ]
     slot: 13
-  schematic:
+  resave:
     material: CHEST
-    name: "<gradient:#8c75a5:#f46c90>ꜱᴄʜᴇᴍᴀᴛɪᴄ</gradient>"
-    lore: [ "<gray>Click to generate the region's schematic,</gray>", "<gray>to allow Regen to regenerate the region.</gray>" ]
-    slot: 15
-  schematic-undefined:
-    material: CHEST
-    name: "<gradient:#8c75a5:#f46c90>ꜱᴄʜᴇᴍᴀᴛɪᴄ</gradient>"
-    lore: [ "<gray>Click to generate the region's schematic,</gray>", "<gray>to allow Regen to regenerate the region.</gray>", "<gray>Please define the region's positions.</gray>" ]
+    name: "<gradient:#8c75a5:#f46c90>ʀᴇꜱᴀᴠᴇ</gradient>"
+    lore: [ "<gray>Click to save the region's blocks as they are now,</gray>", "<gray>to allow Regen to regenerate the region.</gray>" ]
     slot: 15
   task:
     material: REDSTONE
@@ -35,7 +30,7 @@ manage:
   task-unavailable:
     material: REDSTONE
     name: "<gradient:#8c75a5:#f46c90>ᴛᴀꜱᴋ</gradient>"
-    lore: [ "<gray>Click to toggle the region's regeneration task,</gray>", "<gray>Please define the region's positions,</gray>", "<gray>and generate the region's schematic.</gray>" ]
+    lore: [ "<gray>Click to toggle the region's regeneration task,</gray>", "<gray>Click Update Area to save the region first.</gray>" ]
     slot: 16
   back:
     material: ARROW
@@ -46,67 +41,6 @@ manage:
     name: "<gradient:#8c75a5:#f46c90>ᴅᴇʟᴇᴛᴇ</gradient>"
     lore: [ "<gray>Click to delete the region.</gray>" ]
     slot: 26
-
-define:
-  size: 27
-  title: "Defining > <region>"
-  min:
-    material: ENDER_PEARL
-    name: "<gradient:#8c75a5:#f46c90>ᴍɪɴɪᴍᴜᴍ</gradient>"
-    lore: [ "<gray>Click to define the min position.</gray>", "<gray>Current Position:</gray>", "<gray>X: <gradient:#8c75a5:#f46c90><x></gradient></gray>", "<gray>Y: <gradient:#8c75a5:#f46c90><y></gradient></gray>", "<gray>Z: <gradient:#8c75a5:#f46c90><z></gradient></gray>", " ", "<gray>World: <gradient:#8c75a5:#f46c90><world></gradient></gray>" ]
-    slot: 11
-  min-locked:
-    material: ENDER_PEARL
-    name: "<gradient:#8c75a5:#f46c90>ᴍɪɴɪᴍᴜᴍ</gradient>"
-    lore: [ "<gray>Click to define the min position.</gray>", "<gray>Current Position:</gray>", "<gray>X: <gradient:#8c75a5:#f46c90><x></gradient></gray>", "<gray>Y: <gradient:#8c75a5:#f46c90><y></gradient></gray>", "<gray>Z: <gradient:#8c75a5:#f46c90><z></gradient></gray>", " ", "<gray>World: <gradient:#8c75a5:#f46c90><world></gradient></gray>", " ", "<gray>The regeneration task is running. You're not allowed to define a region while it is active.</gray>" ]
-    slot: 11
-  center:
-    material: BEACON
-    name: "<gradient:#8c75a5:#f46c90>ᴄᴇɴᴛᴇʀ</gradient>"
-    lore: [ "<gray>Click to define the center position.</gray>", "<gray>Current Position:</gray>", "<gray>X: <gradient:#8c75a5:#f46c90><x></gradient></gray>", "<gray>Y: <gradient:#8c75a5:#f46c90><y></gradient></gray>", "<gray>Z: <gradient:#8c75a5:#f46c90><z></gradient></gray>", " ", "<gray>World: <gradient:#8c75a5:#f46c90><world></gradient></gray>" ]
-    slot: 13
-  center-locked:
-    material: BEACON
-    name: "<gradient:#8c75a5:#f46c90>ᴄᴇɴᴛᴇʀ</gradient>"
-    lore: [ "<gray>Click to define the center position.</gray>", "<gray>Current Position:</gray>", "<gray>X: <gradient:#8c75a5:#f46c90><x></gradient></gray>", "<gray>Y: <gradient:#8c75a5:#f46c90><y></gradient></gray>", "<gray>Z: <gradient:#8c75a5:#f46c90><z></gradient></gray>", " ", "<gray>World: <gradient:#8c75a5:#f46c90><world></gradient></gray>", " ", "<gray>The regeneration task is running. You're not allowed to define a region while it is active.</gray>" ]
-    slot: 13
-  max:
-    material: ENDER_PEARL
-    name: "<gradient:#8c75a5:#f46c90>ᴍᴀxɪᴍᴜᴍ</gradient>"
-    lore: [ "<gray>Click to define the max position.</gray>", "<gray>Current Position:</gray>", "<gray>X: <gradient:#8c75a5:#f46c90><x></gradient></gray>", "<gray>Y: <gradient:#8c75a5:#f46c90><y></gradient></gray>", "<gray>Z: <gradient:#8c75a5:#f46c90><z></gradient></gray>", " ", "<gray>World: <gradient:#8c75a5:#f46c90><world></gradient></gray>" ]
-    slot: 15
-  max-locked:
-    material: ENDER_PEARL
-    name: "<gradient:#8c75a5:#f46c90>ᴍᴀxɪᴍᴜᴍ</gradient>"
-    lore: [ "<gray>Click to define the max position.</gray>", "<gray>Current Position:</gray>", "<gray>X: <gradient:#8c75a5:#f46c90><x></gradient></gray>", "<gray>Y: <gradient:#8c75a5:#f46c90><y></gradient></gray>", "<gray>Z: <gradient:#8c75a5:#f46c90><z></gradient></gray>", " ", "<gray>World: <gradient:#8c75a5:#f46c90><world></gradient></gray>", " ", "<gray>The regeneration task is running. You're not allowed to define a region while it is active.</gray>" ]
-    slot: 15
-  back:
-    material: ARROW
-    name: "<gradient:#8c75a5:#f46c90>ʙᴀᴄᴋ</gradient>"
-    slot: 22
-
-format:
-  size: 27
-  title: "Format > <region>"
-  fast:
-    material: PRISMARINE_CRYSTALS
-    name: "<gradient:#8c75a5:#f46c90>ꜰᴀꜱᴛ</gradient>"
-    lore: [ "<gray>Click to save the schematic</gray>", "<gray>using the fast format.</gray>", " ", "<red>ᴅᴇᴘʀᴇᴄᴀᴛᴇᴅ</red>" ]
-    slot: 11
-  fast-v2:
-    material: PRISMARINE_CRYSTALS
-    name: "<gradient:#8c75a5:#f46c90>ꜰᴀꜱᴛ ᴠ2</gradient>"
-    lore: [ "<gray>Click to save the schematic</gray>", "<gray>using the Fast v2 format.</gray>" ]
-    slot: 13
-  fast-v3:
-    material: PRISMARINE_CRYSTALS
-    name: "<gradient:#8c75a5:#f46c90>ꜰᴀꜱᴛ ᴠ3</gradient>"
-    lore: [ "<gray>Click to save the schematic</gray>", "<gray>using the Fast v3 format.</gray>" ]
-    slot: 15
-  back:
-    material: ARROW
-    name: "<gradient:#8c75a5:#f46c90>ʙᴀᴄᴋ</gradient>"
-    slot: 22
 
 confirm:
   size: 9

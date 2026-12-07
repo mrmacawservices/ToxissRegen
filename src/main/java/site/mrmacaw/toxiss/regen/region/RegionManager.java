@@ -85,9 +85,9 @@ public final class RegionManager {
         return regions.stream().filter(region -> region.name().equalsIgnoreCase(name)).findFirst().orElse(null);
     }
 
-    public synchronized Region create(String name, String displayName) {
+    public synchronized Region create(String name, String displayName, Location min, Location max) {
         requireFree(name);
-        Region region = new Region(name, displayName, DEFAULT_INTERVAL, null, null, null);
+        Region region = new Region(name, displayName, DEFAULT_INTERVAL, min.clone(), max.clone());
         regions.add(region);
         save(region);
         return region;
@@ -130,9 +130,9 @@ public final class RegionManager {
         save(region);
     }
 
-    public void point(String name, Region.Point point, Location location) {
+    public void bounds(String name, Location min, Location max) {
         Region region = require(name);
-        region.point(point, location.clone());
+        region.bounds(min.clone(), max.clone());
         save(region);
     }
 

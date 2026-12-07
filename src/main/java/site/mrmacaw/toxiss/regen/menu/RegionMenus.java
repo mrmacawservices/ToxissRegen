@@ -1,6 +1,5 @@
 package site.mrmacaw.toxiss.regen.menu;
 
-import com.sk89q.worldedit.extent.clipboard.io.BuiltInClipboardFormat;
 import java.util.Map;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -9,16 +8,13 @@ import site.mrmacaw.toxiss.core.api.menu.Menu;
 import site.mrmacaw.toxiss.core.api.menu.MenuTemplate;
 import site.mrmacaw.toxiss.regen.ToxissRegenPlugin;
 import site.mrmacaw.toxiss.regen.region.Region;
-import site.mrmacaw.toxiss.regen.region.SelectionListener;
 
-/** The manage, define, schematic format and delete-confirm menus, laid out in {@code menus.yml}. */
+/** The manage and delete-confirm menus, laid out in {@code menus.yml}. */
 public final class RegionMenus {
 
     private final ToxissRegenPlugin plugin;
     private final ConfigFile file;
     private MenuTemplate manage;
-    private MenuTemplate define;
-    private MenuTemplate format;
     private MenuTemplate confirm;
 
     public RegionMenus(ToxissRegenPlugin plugin, ConfigFile file) {
@@ -34,8 +30,6 @@ public final class RegionMenus {
 
     private void load() {
         manage = template("manage");
-        define = template("define");
-        format = template("format");
         confirm = template("confirm");
     }
 
@@ -46,8 +40,7 @@ public final class RegionMenus {
     }
 
     public void manage(Player player, Region region) {
-        boolean defined = region.valid();
-        boolean runnable = defined && plugin.worldEdit().hasSchematic(region.name());
+        boolean runnable = region.valid() && plugin.worldEdit().hasSchematic(region.name());
         Menu menu = manage.create(player)
                 .values(Map.of("region", region.name(), "display", region.displayName()))
                 .item("name", Map.of(), click -> TextPrompt.ask(plugin, player, "Renaming " + region.name(), "Enter new name", name -> {
@@ -61,13 +54,23 @@ public final class RegionMenus {
                     plugin.regions().display(region.name(), display);
                     manage(player, region);
                 }))
-                .item("define", Map.of(), click -> define(player, region))
+                .item("selection", corners(region), click -> {
+                    Location[] box = plugin.worldEdit().selection(player);
+                    if (box == null) {
+                        player.sendRichMessage(ToxissRegenPlugin.PREFIX + " <gray>→ Select the arena with //wand first (left and right click two corners).</gray>");
+                        return;
+                    }
+                    click.menu().close();
+                    plugin.regions().bounds(region.name(), box[0], box[1]);
+                    plugin.tasks().capture(region, player);
+                })
                 .item("back", Map.of(), click -> click.menu().close())
                 .item("delete", Map.of(), click -> confirmDelete(player, region));
-        if (defined) {
-            menu.item("schematic", Map.of(), click -> format(player, region));
-        } else {
-            menu.item("schematic-undefined", Map.of(), null);
+        if (region.valid()) {
+            menu.item("resave", Map.of(), click -> {
+                click.menu().close();
+                plugin.tasks().capture(region, player);
+            });
         }
         if (runnable) {
             String state = plugin.tasks().running(region.name()) ? "<green>Running</green>" : "<red>Not Running</red>";
@@ -85,33 +88,6 @@ public final class RegionMenus {
         menu.open();
     }
 
-    public void define(Player player, Region region) {
-        boolean locked = plugin.tasks().running(region.name());
-        Menu menu = define.create(player).values(Map.of("region", region.name()));
-        for (Region.Point point : Region.Point.values()) {
-            String key = point.name().toLowerCase(java.util.Locale.ROOT) + (locked ? "-locked" : "");
-            menu.item(key, coordinates(region.point(point)), click -> {
-                if (plugin.tasks().running(region.name())) {
-                    return;
-                }
-                click.menu().close();
-                SelectionListener.await(player, region, point);
-            });
-        }
-        menu.item("back", Map.of(), click -> manage(player, region)).open();
-    }
-
-    @SuppressWarnings("deprecation") // FAST is deprecated but still offered, as Blossom did
-    public void format(Player player, Region region) {
-        Menu menu = format.create(player).values(Map.of("region", region.name()));
-        Map.of("fast", BuiltInClipboardFormat.FAST, "fast-v2", BuiltInClipboardFormat.FAST_V2, "fast-v3", BuiltInClipboardFormat.FAST_V3)
-                .forEach((key, clipboardFormat) -> menu.item(key, Map.of(), click -> {
-                    plugin.worldEdit().save(region, clipboardFormat);
-                    manage(player, region);
-                }));
-        menu.item("back", Map.of(), click -> manage(player, region)).open();
-    }
-
     private void confirmDelete(Player player, Region region) {
         confirm.create(player)
                 .item("yes", Map.of(), click -> {
@@ -123,11 +99,15 @@ public final class RegionMenus {
                 .open();
     }
 
-    private static Map<String, String> coordinates(Location point) {
-        if (point == null) {
-            return Map.of("x", "None", "y", "None", "z", "None", "world", "None");
+    /** min and max as "x, y, z", and the world, for the selection item's lore. */
+    private static Map<String, String> corners(Region region) {
+        if (!region.valid()) {
+            return Map.of("min", "None", "max", "None", "world", "None");
         }
-        return Map.of("x", Double.toString(point.getX()), "y", Double.toString(point.getY()), "z", Double.toString(point.getZ()),
-                "world", point.getWorld() != null ? point.getWorld().getName() : "None");
+        return Map.of("min", block(region.min()), "max", block(region.max()), "world", region.min().getWorld().getName());
+    }
+
+    private static String block(Location point) {
+        return point.getBlockX() + ", " + point.getBlockY() + ", " + point.getBlockZ();
     }
 }

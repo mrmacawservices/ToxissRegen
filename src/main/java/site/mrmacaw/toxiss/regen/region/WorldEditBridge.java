@@ -2,6 +2,7 @@ package site.mrmacaw.toxiss.regen.region;
 
 import com.fastasyncworldedit.core.FaweAPI;
 import com.sk89q.worldedit.EditSession;
+import com.sk89q.worldedit.IncompleteRegionException;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.extent.clipboard.BlockArrayClipboard;
@@ -24,6 +25,8 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.BoundingBox;
@@ -55,10 +58,24 @@ public final class WorldEditBridge {
         cache.remove(region);
     }
 
-    /** Copies the region's blocks into its schematic file in the given format. */
-    public void save(Region region, BuiltInClipboardFormat format) {
+    /** The player's WorldEdit selection in their world as {min, max}, or null when they have none. */
+    public Location[] selection(Player player) {
+        World world = player.getWorld();
+        try {
+            com.sk89q.worldedit.regions.Region selected = WorldEdit.getInstance().getSessionManager()
+                    .get(BukkitAdapter.adapt(player)).getSelection(BukkitAdapter.adapt(world));
+            return new Location[] {BukkitAdapter.adapt(world, selected.getMinimumPoint()), BukkitAdapter.adapt(world, selected.getMaximumPoint())};
+        } catch (IncompleteRegionException none) {
+            return null;
+        }
+    }
+
+    /** Copies the region's blocks into its schematic file (FAWE's Fast v3 format). Completes true once written. */
+    public CompletableFuture<Boolean> save(Region region) {
+        CompletableFuture<Boolean> done = new CompletableFuture<>();
         if (!region.valid()) {
-            return;
+            done.complete(false);
+            return done;
         }
         Runnable copy = () -> {
             long start = System.currentTimeMillis();
@@ -74,17 +91,20 @@ public final class WorldEditBridge {
                         Operations.complete(extentCopy);
                         Path path = file(region.name());
                         Files.createDirectories(path.getParent());
-                        try (OutputStream out = Files.newOutputStream(path); ClipboardWriter writer = format.getWriter(out)) {
+                        try (OutputStream out = Files.newOutputStream(path); ClipboardWriter writer = BuiltInClipboardFormat.FAST_V3.getWriter(out)) {
                             writer.write(clipboard);
                         }
                         forget(region.name());
                         plugin.debug("Saved schematic for region " + region.name() + " in " + (System.currentTimeMillis() - start) + " ms.");
+                        done.complete(true);
                     } catch (Exception failure) {
                         plugin.getLogger().log(Level.SEVERE, "Failed to save schematic: " + region.name(), failure);
+                        done.complete(false);
                     }
                 });
             } catch (Exception failure) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to save schematic: " + region.name(), failure);
+                done.complete(false);
             }
         };
         if (FOLIA) {
@@ -92,6 +112,7 @@ public final class WorldEditBridge {
         } else {
             FaweAPI.getTaskManager().async(copy);
         }
+        return done;
     }
 
     /**
