@@ -1,28 +1,20 @@
-![Blossom](assets/blossom-without-bg.png)
-# Blossom
+# ToxissRegen
 
-Blossom is a powerful plugin designed to regenerate arenas and regions (large collections of blocks) at blazing speeds with minimal impact on server performance. It is modern, lightweight, and easy to use, featuring a menu-based interface. Blossom utilizes FastAsyncWorldEdit for efficient arena regeneration.
+Regenerates arenas from FastAsyncWorldEdit schematics on a timer. Part of the Toxiss suite; ported from
+[Blossom](https://github.com/Darkxx14/Blossom) by Darkxx14 onto ToxissCore (Blossom ships no licence; the
+owner accepted that when choosing to port it).
 
-***
+**Needs:** ToxissCore 1.8+, FastAsyncWorldEdit. PlaceholderAPI is optional.
 
-### Usage
-Creating and managing arenas with Blossom is so easy that even a newbie can do it! Just run `/blossom create`, and you'll see for yourself. *Wink.*
+## Use
+- `/regen create`: makes a region and opens its menu. Define min, center and max, save a schematic, start the task.
+- `/regen manage <region>`, `/regen regenerate <region>`, `/regen interval <region> <n> <ms|s|m|h>`, `/regen reload`.
+- Permission `toxissregen.admin` (was `blossom.admin`; renamed by ToxissCore).
+- Placeholder `%toxissregen_interval_<region>%`: time to the next regeneration.
 
-### Statistics
-We've extensively tested regenerating 1 million blocks repeatedly, and the performance impact was minimal. The regeneration time ranged between 150-500ms, even on a local server.
+On the first start, an existing `plugins/Blossom` folder (config, regions, schematics) is copied in.
+Menu layouts are in `menus.yml`.
 
-**Tested on:**
-- **CPU:** 11th Gen Intel® Core™ i5-1155G7 @ 2.50GHz
-*Tested on my localhost actually*
-
-![Spark](assets/blossom-spark.png)
-![Spark](assets/fawe-spark.png)
-
-*These are the statistics from regenerating 1 million blocks continuously over five tests.*
-
-### Support
-Need help? Join our Discord server: [xyrisdev.com/discord](https://xyrisdev.com/discord/)
-
-***
-
-![By Xyris](assets/byxyris.png)
+## Build
+With the ToxissCore repo checked out next to this one, `./gradlew build` builds against it; otherwise run
+`./gradlew :api:publishToMavenLocal` in ToxissCore first. The JAR is `build/libs/ToxissRegen-<version>.jar`.

@@ -1,14 +1,14 @@
-debug: false # Should Blossom print debug messages?
+debug: false # Should Regen print debug messages?
 
 regeneration:
-  teleport_to_top: true # Should Blossom yeet all players in the region to the top when it regenerates?
+  teleport_to_top: true # Should Regen yeet all players in the region to the top when it regenerates?
   clear_entities: true # Should all the entities in the region be removed when the it regenerates?
 
 broadcast:
-  regeneration_warning: true # Should Blossom broadcast a warning to the players in the region when the region is about to be regenerated?
-  regenerated: true # Should Blossom broadcast a message to the players in the region when the region has been regenerated?
+  regeneration_warning: true # Should Regen broadcast a warning to the players in the region when the region is about to be regenerated?
+  regenerated: true # Should Regen broadcast a message to the players in the region when the region has been regenerated?
 
-# These are the sounds that Blossom will play when the messages are broadcasted.
+# These are the sounds that Regen will play when the messages are broadcasted.
 sounds:
   regeneration_warning:
     enabled: true
@@ -24,7 +24,7 @@ sounds:
     volume: 1.0
     pitch: 3.0
 
-# These are the placeholder format that Blossom will use.
+# These are the placeholder format that Regen will use (%toxissregen_interval_<region>%).
 placeholders:
   interval:
     format: "h:m:s" # The format that the time will be displayed in.
@@ -36,7 +36,7 @@ messages:
     type: list
     messages:
       - " "
-      - "<b><gradient:#8c75a5:#f46c90>Blossom</gradient></b>"
+      - "<b><gradient:#8c75a5:#f46c90>Regen</gradient></b>"
       - "<gray>The region <gradient:#8c75a5:#f46c90><name></gradient> will be regenerated in <time>.</gray>"
       - " "
 
@@ -45,6 +45,6 @@ messages:
     type: list
     messages:
       - " "
-      - "<b><gradient:#8c75a5:#f46c90>Blossom</gradient></b>"
+      - "<b><gradient:#8c75a5:#f46c90>Regen</gradient></b>"
       - "<gray>The region <gradient:#8c75a5:#f46c90><name></gradient> has been regenerated.</gray>"
       - " "

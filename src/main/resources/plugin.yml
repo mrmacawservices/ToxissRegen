@@ -1,12 +1,15 @@
-name: Blossom
+name: ToxissRegen
 version: '${version}'
-main: com.xyrisdev.blossom.RegenerationPlugin
-api-version: '1.21'
+main: site.mrmacaw.toxiss.regen.ToxissRegenPlugin
+api-version: '26.3'
 folia-supported: true
-depend:
-  - FastAsyncWorldEdit
-softdepend:
-  - PlaceholderAPI
-  - Multiverse-Core
-  - Worlds
-  - MultiWorld
+description: Regenerates arenas from schematics on a timer.
+authors: [MrMacaw]
+website: https://mrmacaw.site
+depend: [ToxissCore, FastAsyncWorldEdit]
+softdepend: [PlaceholderAPI, Multiverse-Core, Worlds, MultiWorld]
+
+permissions:
+  toxissregen.admin:
+    description: Use /regen (was blossom.admin).
+    default: op

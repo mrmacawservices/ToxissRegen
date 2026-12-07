@@ -1,56 +1,38 @@
+// ToxissRegen.jar: regenerates arenas from FastAsyncWorldEdit schematics on a timer.
 plugins {
-    id("java")
-    id("com.gradleup.shadow") version "9.0.0-beta10"
+    java
 }
 
-group = "com.xyrisdev"
-version = "1.0.1"
-java.sourceCompatibility = JavaVersion.VERSION_21
+group = "site.mrmacaw.toxiss"
 
-repositories {
-    mavenCentral()
-    mavenLocal()
-    maven("https://repo.papermc.io/repository/maven-public/")
-    maven("https://oss.sonatype.org/content/groups/public/")
-    maven("https://repo.xyrisdev.com/repository/maven-public/")
-    maven("https://maven.enginehub.org/repo/")
-    maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
-    maven("https://repo.codemc.io/repository/maven-snapshots")
-}
+val coreVersion = providers.gradleProperty("toxissCoreVersion").get()
 
 dependencies {
-    annotationProcessor("org.projectlombok:lombok:1.18.42")
-    compileOnly("org.projectlombok:lombok:1.18.42")
-    compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:26.3.build.200-stable")
+    compileOnly("site.mrmacaw.toxiss:toxiss-core-api:$coreVersion")
+    // GPL-3.0, provided by the server's FastAsyncWorldEdit; never shipped (TOXISS_ARCHITECTURE.md §13).
+    compileOnly(platform("com.intellectualsites.bom:bom-newest:1.56"))
     compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Core")
     compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit") { isTransitive = false }
-    compileOnly("me.clip:placeholderapi:2.11.7")
-    implementation("com.xyrisdev:XLibrary:1.0.0")
-    implementation(platform("com.intellectualsites.bom:bom-newest:1.52"))
-    implementation("net.wesjd:anvilgui:1.10.11-SNAPSHOT")
+
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-tasks.withType<JavaCompile> {
+tasks.withType<JavaCompile>().configureEach {
+    // Minecraft 26.x and its API need Java 25.
+    options.release.set(25)
     options.encoding = "UTF-8"
-    options.compilerArgs.add("-parameters")
-}
-
-tasks.withType<Javadoc> {
-    options.encoding = "UTF-8"
+    options.compilerArgs.addAll(listOf("-parameters", "-Xlint:all,-processing,-classfile,-serial"))
 }
 
 tasks.processResources {
-    filesMatching("plugin.yml") {
-        expand("version" to project.version)
-    }
+    val tokens = mapOf("version" to project.version.toString())
+    inputs.properties(tokens)
+    filesMatching("plugin.yml") { expand(tokens) }
 }
 
-tasks.shadowJar {
-    archiveClassifier.set("")
-    relocate("com.xyrisdev.library", "com.xyrisdev.shaded.library")
-    relocate("net.wesjd.anvilgui", "com.xyrisdev.shaded.anvilgui")
-}
+base { archivesName.set("ToxissRegen") }
 
-tasks.build {
-    dependsOn(tasks.shadowJar)
-}
+tasks.test { useJUnitPlatform() }
